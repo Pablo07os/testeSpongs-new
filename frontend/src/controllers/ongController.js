@@ -58,11 +58,13 @@ export async function refreshOngs() {
 	const referenceOngList = useFilter && inFilterOngs || ongType === "Public" && await getLoadedPublicOngs() || await getLoadedPendingOngs()
 	const newOngList = referenceOngList.slice(firstOng, lastOng)
 
-	let maxIndex = Math.ceil(referenceOngList.length / 6)
+	let maxIndex = Math.max(Math.ceil(referenceOngList.length / 6), 1)
 
+	/* Fix limit at 50, only use for testing
 	if (!useFilter) {
 		maxIndex = 50
 	}
+	*/
 
 	updateOngState({ displayOngs: newOngList, maxIndex: maxIndex })
 }
