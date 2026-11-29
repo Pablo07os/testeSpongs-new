@@ -96,7 +96,7 @@ export default function OngDashboardComponent({ setCurrentModal }) {
 				<div className={ongDashboardStyle.modal_container}>
 					<div className={ongDashboardStyle.left_container}>
 						<OngStatusComponent ongData={ongData} />
-						<OngPhotoContainer ongData={ongData} />
+						<OngPhotoContainer setImageFile={setImageFile} />
 						<OngInformationContainer ongData={ongData} setOngData={setOngData} />
 						<OngSocialMediaContainer ongData={ongData} setOngData={setOngData} setMediaModal={setMediaModal} setEditingMedia={setEditingMedia} />
 						<OngTagsComponent ongData={ongData} setOngData={setOngData} />
@@ -106,7 +106,7 @@ export default function OngDashboardComponent({ setCurrentModal }) {
 					<div className={ongDashboardStyle.divider_bar}></div>
 
 					<div className={ongDashboardStyle.right_container}>
-						<OngPreviewComponent ongData={ongData} />
+						<OngPreviewComponent ongData={ongData} imageFile={imageFile} />
 						<UpdateButtonComponent ongDataReference={ongDataReference} ongData={ongData} imageFile={imageFile} setCurrentModal={setCurrentModal} />
 					</div>
 
@@ -192,13 +192,42 @@ function ApprovedStatusComponent() {
 
 
 // Functions 5: Ong information //
-function OngPhotoContainer({ ongData }) {
+function OngPhotoContainer({ setImageFile }) {
+	const [useImagePreview, setImagePreview] = useState(false)
+
+	function updateImage() {
+		const imageInputElement = document.getElementById("ongDashboard_image_input")
+		const file = imageInputElement.files?.[0]
+
+		resetErrors()
+
+		if (!file) {
+			setImageFile(false)
+			setImagePreview()
+			return
+		}
+
+		if (file.size > 5 * 1024 * 1024) {
+			console.log("Image too big!!!")
+			return
+		}
+
+		const previewUrl = URL.createObjectURL(file)
+		const previewImage = document.getElementById("ongDashboard_preview_image")
+
+		setImageFile(file)
+		setImagePreview(true)
+
+		previewImage.src = previewUrl
+	}
+
 	return (
 		<div className={ongDashboardStyle.photo_container}>
 			<h1 className={ongDashboardStyle.information_title}>FOTO DA ONG (16:9)</h1>
 			<div className={ongDashboardStyle.photo_background}>
-				<img src={addPhotoIconImage} className={ongDashboardStyle.photo_plus_icon} />
-				<input type="file" accept="image/jpeg,image/png" id="ongDashboard_image_input" />
+				<img className={ongDashboardStyle.photo_preview} id="ongDashboard_preview_image" />
+				{!useImagePreview && (<img src={addPhotoIconImage} className={ongDashboardStyle.photo_plus_icon} />)}
+				<input type="file" accept="image/jpeg,image/png" id="ongDashboard_image_input" onChange={updateImage} />
 			</div>
 		</div>
 	)
@@ -693,7 +722,7 @@ async function deleteLoadingAnimation() {
 
 
 // Functions 8: Ong preview //
-function OngPreviewComponent({ ongData }) {
+function OngPreviewComponent({ ongData, imageFile }) {
 	return (
 		<>
 			<div className={ongDashboardStyle.preview_title_container}>
@@ -702,7 +731,7 @@ function OngPreviewComponent({ ongData }) {
 			</div>
 
 			<div className={ongDashboardStyle.preview_card_container}>
-				<OngCardComponent ongData={ongData} isClicable={false} />
+				<OngCardComponent ongData={ongData} imageFile={imageFile} isClicable={false} />
 			</div>
 		</>
 	)
@@ -715,15 +744,17 @@ function UpdateButtonComponent({ ongDataReference, ongData, imageFile, setCurren
 	const buttonStyle = ongDashboardStyle.confirm_button
 
 	function onUpdateClick() {
-		const IS_UPDATABLE = !inUpdateLoading && !deepEqual(ongData, ongDataReference)
+		const IMAGE_UPDATED = imageFile !== undefined
+		const IS_UPDATABLE = !inUpdateLoading && (IMAGE_UPDATED || !deepEqual(ongData, ongDataReference))
+
 		if (IS_UPDATABLE) {
 			onUpdateONG(ongData, ongDataReference, imageFile, setCurrentModal)
 		}
 	}
 
 	useEffect(() => {
-		updateButtonEnabled(ongData, ongDataReference)
-	}, [ongData])
+		updateButtonEnabled(ongData, ongDataReference, imageFile)
+	}, [ongData, imageFile])
 
 	return (
 		<button
@@ -734,9 +765,11 @@ function UpdateButtonComponent({ ongDataReference, ongData, imageFile, setCurren
 	)
 }
 
-function updateButtonEnabled(ongData, ongDataReference) {
+function updateButtonEnabled(ongData, ongDataReference, imageFile) {
 	const updateButton = document.getElementById("ongDashboard_update_button")
-	const IS_UPDATABLE = !inUpdateLoading && !deepEqual(ongData, ongDataReference)
+
+	const IMAGE_UPDATED = imageFile !== undefined
+	const IS_UPDATABLE = !inUpdateLoading && (IMAGE_UPDATED || !deepEqual(ongData, ongDataReference))
 
 	if (!IS_UPDATABLE) {
 		updateButton.classList.add(ongDashboardStyle.confirm_button_disabled)
@@ -835,7 +868,7 @@ async function onUpdateONG(ongData, ongDataReference, imageFile, setCurrentModal
 	updateButton.textContent = "Carregando"
 	inUpdateLoading = true
 
-	updateButtonEnabled(ongData, ongDataReference)
+	updateButtonEnabled(ongData, ongDataReference, imageFile)
 	updateLoadingAnimation()
 
 	try {
@@ -848,7 +881,7 @@ async function onUpdateONG(ongData, ongDataReference, imageFile, setCurrentModal
 	updateButton.textContent = "Atualizar"
 	inUpdateLoading = false
 
-	updateButtonEnabled(ongData, ongDataReference)
+	updateButtonEnabled(ongData, ongDataReference, imageFile)
 }
 
 function setError(element, isError) {

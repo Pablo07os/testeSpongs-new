@@ -27,7 +27,7 @@ import websiteIconImage from "../../images/elements_vectors/WebsiteIcon.png"
 // --> Functions <-- //
 
 // Functions 1: ONG card component //
-function OngCardComponent({ ongData, currentTab, setCurrentModal, isAdmin, isClicable = true }) {
+function OngCardComponent({ ongData, currentTab, setCurrentModal, imageFile, isAdmin, isClicable = true }) {
 	if (!ongData) {
 		return (<TemplateCardComponent />)
 	}
@@ -72,7 +72,7 @@ function OngCardComponent({ ongData, currentTab, setCurrentModal, isAdmin, isCli
 
 	return (
 		<div className={cardStyle} onClick={onViewONG}>
-			<CardImageComponent ongImageUrl={ongData.imageUrl} />
+			<CardImageComponent ongImageUrl={ongData.imageUrl} imageFile={imageFile} />
 			<CardTitleComponent ongName={ongData.name} ongAverageRate={ongAverageRate} />
 			<CardSocialMediaComponent ongSocialMedia={ongData.socialMedia} />
 			<CardTagsComponent tags={ongData.tags} />
@@ -88,13 +88,18 @@ function TemplateCardComponent() {
 
 
 // Functions 2: Card image //
-function CardImageComponent({ ongImageUrl }) {
+function CardImageComponent({ ongImageUrl, imageFile }) {
 	function onImageLoadError(e) {
 		e.currentTarget.onerror = null
 		e.currentTarget.src = ""
 	}
 
-	const finalImageUrl = cloudinaryResize(ongImageUrl, 400)
+	let finalImageUrl = cloudinaryResize(ongImageUrl, 400)
+
+	if (imageFile) {
+		const previewUrl = URL.createObjectURL(imageFile)
+		finalImageUrl = previewUrl
+	}
 
 	return (
 		<div className={ongCardStyle.ongCard_photo}>
