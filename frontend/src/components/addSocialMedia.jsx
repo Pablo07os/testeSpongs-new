@@ -1,5 +1,8 @@
 // --> Variables <-- //
 
+// Utils
+import { regexInstagram, regexWhatsapp, regexWebsite } from "../utils/socialMediaRegex.js"
+
 // CSS
 import signMediaStyle from "../styles/add_social_media.module.css"
 import "../styles/social-media.css"
@@ -101,12 +104,17 @@ export function SocialMediaInputModal({ setMediaModal, currentAddMedia, defaultT
 	const iconsList = {
 		["instagram"]: instagramIconImage,
 		["whatsapp"]: whatsappIconImage,
-		["website"]: websiteIconImage,
+		["website"]: websiteIconImage
 	}
 	const mediaTextList = {
 		["instagram"]: "NOME DE USUÁRIO",
 		["whatsapp"]: "NÚMERO DE TELEFONE",
-		["website"]: "URL DO WEBSITE",
+		["website"]: "URL DO WEBSITE"
+	}
+	const regexFunctionList = {
+		["instagram"]: regexInstagram,
+		["whatsapp"]: regexWhatsapp,
+		["website"]: regexWebsite
 	}
 
 	const mediaIcon = iconsList[currentAddMedia] || ""
@@ -128,6 +136,21 @@ export function SocialMediaInputModal({ setMediaModal, currentAddMedia, defaultT
 
 		addSocialMediaFunction(currentAddMedia, mediaValue)
 		setMediaModal(null)
+	}
+
+	function onTextUpdate() {
+		const addMediaInput = document.getElementById("signONG_addMidiaInput")
+		const regexFunction = regexFunctionList[currentAddMedia]
+
+		let inputText = addMediaInput.value
+
+		if (regexFunction) {
+			const newText = regexFunction(inputText)
+			inputText = newText
+		}
+
+		addMediaInput.value = inputText
+		UpdateAddMediaButtonEnabled(defaultText, isDashboardEditing)
 	}
 
 	return (
@@ -156,7 +179,7 @@ export function SocialMediaInputModal({ setMediaModal, currentAddMedia, defaultT
 								id="signONG_addMidiaInput"
 								type="text"
 								defaultValue={defaultText || ""}
-								onChange={() => UpdateAddMediaButtonEnabled(defaultText, isDashboardEditing)} />
+								onChange={onTextUpdate} />
 						</div>
 					</div>
 				</div>
