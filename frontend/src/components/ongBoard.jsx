@@ -27,7 +27,7 @@ const indexButtonsAmount = 7
 // Functions 1: ONGs board component //
 function ONGsBoardComponent({ currentTab, setCurrentModal, isAdmin }) {
 	const cardsAmount = 6
-	const { displayOngs: ongs, maxIndex: newMaxIndex } = useSyncExternalStore(addOngCard, getOngsSnapshot)
+	const { displayOngs: ongs, maxIndex: newMaxIndex, inLoading } = useSyncExternalStore(addOngCard, getOngsSnapshot)
 
 	async function loadHomepageOngs() {
 		await refreshOngs()
@@ -39,13 +39,24 @@ function ONGsBoardComponent({ currentTab, setCurrentModal, isAdmin }) {
 
 	maxIndex = newMaxIndex
 
+	const useIndexBar = maxIndex > 0
+
 	return (
 		<>
 			<div className={ongBoardStyle.ongBoard_container}>
 				{Array.from({ length: cardsAmount }, (_, index) => (
-					<OngCard key={index} id={"ongCard_" + index} ongData={ongs[index]} currentTab={currentTab} setCurrentModal={setCurrentModal} isAdmin={isAdmin} />
+					<OngCard
+						key={index}
+						id={"ongCard_" + index}
+						ongData={ongs[index]}
+						currentTab={currentTab}
+						setCurrentModal={setCurrentModal}
+						isAdmin={isAdmin}
+						inLoading={inLoading}
+					/>
 				))}
-				<BoardIndexBarComponent key={newMaxIndex} />
+
+				{useIndexBar && (<BoardIndexBarComponent key={newMaxIndex} />)}
 			</div>
 		</>
 	)

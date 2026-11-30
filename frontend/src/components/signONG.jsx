@@ -528,7 +528,7 @@ function AddNameContainer({ setOngCEP, setImageFile }) {
 						<input id="signONG_cep" type="text" onSelect={ResetErrors} onChange={updateCEP} />
 					</div>
 					<div className={signStyle.house_number_input}>
-						<h1>NUMBER</h1>
+						<h1>NÚMERO</h1>
 						<input id="signONG_houseNumber" type="text" onSelect={ResetErrors} onChange={updateHouseNumber} />
 					</div>
 				</div>

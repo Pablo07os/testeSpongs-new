@@ -10,9 +10,9 @@ import { getTagId } from "./tagController.js"
 // Values
 const loadedOngs = {}
 let ongState = {
-	inLoading: false,
+	inLoading: true,
 	displayOngs: [],
-	maxIndex: 50
+	maxIndex: 0
 }
 
 let useFilter = false
@@ -33,9 +33,9 @@ const listeners = new Set()
 // Functions 1: Get ongs //
 async function getLoadedPublicOngs() {
 	if (!loadedOngs["Public"]) {
-		ongState.inLoading = true
+		updateOngState({ displayOngs: [], maxIndex: 0, inLoading: true })
 		loadedOngs["Public"] = await getPublicOngs()
-		ongState.inLoading = false
+		updateOngState({ inLoading: false })
 	}
 
 	return loadedOngs["Public"]
@@ -43,9 +43,9 @@ async function getLoadedPublicOngs() {
 
 async function getLoadedPendingOngs() {
 	if (!loadedOngs["Pending"]) {
-		ongState.inLoading = true
+		updateOngState({ displayOngs: [], maxIndex: 0, inLoading: true })
 		loadedOngs["Pending"] = await getPendingOngs()
-		ongState.inLoading = false
+		updateOngState({ inLoading: false })
 	}
 
 	return loadedOngs["Pending"]
@@ -54,6 +54,8 @@ async function getLoadedPendingOngs() {
 export async function refreshOngs() {
 	const firstOng = 0 + (currentIndex - 1) * cardsAmount
 	const lastOng = firstOng + cardsAmount
+
+	const currentOngType = ongType
 
 	const referenceOngList = useFilter && inFilterOngs || ongType === "Public" && await getLoadedPublicOngs() || await getLoadedPendingOngs()
 	const newOngList = referenceOngList.slice(firstOng, lastOng)
@@ -65,6 +67,11 @@ export async function refreshOngs() {
 		maxIndex = 50
 	}
 	*/
+
+	const CANCEL_UPDATE = currentOngType != ongType
+	if (CANCEL_UPDATE) {
+		return
+	}
 
 	updateOngState({ displayOngs: newOngList, maxIndex: maxIndex })
 }

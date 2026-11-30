@@ -27,9 +27,9 @@ import websiteIconImage from "../../images/elements_vectors/WebsiteIcon.png"
 // --> Functions <-- //
 
 // Functions 1: ONG card component //
-function OngCardComponent({ ongData, currentTab, setCurrentModal, imageFile, isAdmin, isClicable = true }) {
+function OngCardComponent({ ongData, currentTab, setCurrentModal, imageFile, isAdmin, isClicable = true, inLoading }) {
 	if (!ongData) {
-		return (<TemplateCardComponent />)
+		return (<TemplateCardComponent inLoading={inLoading} />)
 	}
 
 	let cardStyle = ongCardStyle.ongCard_container
@@ -80,9 +80,15 @@ function OngCardComponent({ ongData, currentTab, setCurrentModal, imageFile, isA
 	)
 }
 
-function TemplateCardComponent() {
+function TemplateCardComponent({ inLoading }) {
+	let noCardStyle = ongCardStyle.no_ong_template
+
+	if (inLoading) {
+		noCardStyle += ` ${ongCardStyle.card_in_loading_animation}`
+	}
+
 	return (
-		<div className={ongCardStyle.no_ong_template}></div>
+		<div className={noCardStyle}></div>
 	)
 }
 

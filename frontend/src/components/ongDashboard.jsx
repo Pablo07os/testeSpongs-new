@@ -435,7 +435,7 @@ function OngInformationContainer({ ongData, setOngData }) {
 					/>
 				</div>
 				<div className={ongDashboardStyle.house_number_input}>
-					<h1>NUMERO</h1>
+					<h1>NÚMERO</h1>
 					<input
 						id="ongDashboard_houseNumber"
 						type="text"
