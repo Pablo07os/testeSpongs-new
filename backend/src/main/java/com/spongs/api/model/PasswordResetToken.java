@@ -28,7 +28,6 @@ public class PasswordResetToken {
         this.expiryDate = expiryDate;
     }
 
-    // Getters...
     public String getToken() { return token; }
     public UserAccount getUser() { return user; }
     public Instant getExpiryDate() { return expiryDate; }

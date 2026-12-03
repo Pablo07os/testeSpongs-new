@@ -13,5 +13,5 @@ public record ChangeEmailRequest(
         @Size(max = 254)
         String newEmail) {
 
-                // teste
+                
 }
